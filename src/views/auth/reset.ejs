@@ -1,0 +1,9 @@
+<div class="row justify-content-center"><div class="col-md-5"><div class="card shadow-sm"><div class="card-body p-4">
+  <h1 class="h4 mb-3">Đặt mật khẩu mới</h1>
+  <form method="post" action="/reset">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="token" value="<%= token %>">
+    <div class="mb-3"><label class="form-label" for="p">Mật khẩu mới</label><input id="p" type="password" name="password" class="form-control" required></div>
+    <div class="mb-3"><label class="form-label" for="c">Nhập lại mật khẩu</label><input id="c" type="password" name="confirm" class="form-control" required></div>
+    <button class="btn btn-primary w-100">Lưu mật khẩu</button>
+  </form>
+</div></div></div></div>
