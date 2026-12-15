@@ -1,0 +1,13 @@
+<h1 class="h4 mb-3">Lịch sử đặt vé</h1>
+<% if (!rows.length) { %>
+  <div class="card card-body text-center py-5 text-muted">Bạn chưa có vé nào. <a href="/">Tìm chuyến xe</a> để đặt vé đầu tiên.</div>
+<% } else { %>
+<div class="table-responsive"><table class="table table-hover bg-white align-middle">
+  <thead><tr><th>Mã đặt chỗ</th><th>Tuyến / ngày đi</th><th>Ghế</th><th>Trạng thái</th><th class="text-end">Tổng tiền</th><th>Ngày đặt</th></tr></thead>
+  <tbody><% rows.forEach(b => { %>
+    <tr><td class="fw-semibold"><a href="/bookings/lookup?code=<%= encodeURIComponent(b.code) %>&phone=<%= encodeURIComponent(b.passenger_phone || '') %>"><%= b.code %></a></td><td><%= b.route_name %><div class="small text-muted"><%= new Date(b.departure_at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}) %></div></td><td><%= b.seats || '—' %></td><td><span class="badge bg-secondary"><%= bookingStatusLabel(b.status) %></span></td>
+    <td class="text-end"><%= Number(b.total_price).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}) %> đ</td><td><%= new Date(b.created_at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}) %></td></tr>
+  <% }) %></tbody>
+</table></div>
+<% } %>
+
