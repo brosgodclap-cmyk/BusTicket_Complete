@@ -1,0 +1,67 @@
+<% const formData = typeof form === 'undefined' ? {} : form; const routePoints = [trip.from, ...(trip.stops || []).map(stop => stop.name), trip.to]; const hasTwoDecks = trip.seatCodes.length >= 30 && seatRows.length >= 10 && seatRows.length % 2 === 0; const splitIndex = hasTwoDecks ? seatRows.length / 2 : seatRows.length; %>
+<a class="small text-success text-decoration-none" href="/trips?from=<%= encodeURIComponent(trip.from) %>&to=<%= encodeURIComponent(trip.to) %>&date=<%= encodeURIComponent(date) %>&qty=<%= qty %>">← Quay lại danh sách</a>
+<form id="booking-form" data-trip-code="<%= trip.code %>" data-trip-status="<%= trip.status %>" method="post" action="/trips/<%= encodeURIComponent(trip.code) %>/book">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="date" value="<%= date %>">
+  <input type="hidden" name="trip-code" value="<%= trip.code %>">
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7"><div class="surface-card p-4">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <span class="eyebrow">CHI TIẾT CHUYẾN · <%= trip.code %></span>
+          <h1 class="h3 fw-bold mt-2"><%= trip.from %> <span class="text-success">→</span> <%= trip.to %></h1>
+          <p class="text-secondary mb-0"><%= trip.operator %> · <%= trip.type %> · Ngày <%= date %></p>
+        </div>
+        <span class="badge text-bg-light px-3 py-2">Còn <strong><%= trip.available %></strong> / <%= trip.totalSeats %> chỗ</span>
+      </div>
+      <div class="journey-stops">
+        <div><span class="stop-dot"></span><div><strong><%= trip.depart %> · <%= trip.from %></strong><small>Điểm khởi hành</small></div></div>
+        <% (trip.stops || []).forEach(stop => { %><div><span class="stop-dot"></span><div><strong><%= stop.departure || stop.arrival || '' %><%= stop.departure || stop.arrival ? ' · ' : '' %><%= stop.name %></strong><small>Điểm dừng trung gian<% if (stop.arrival && stop.departure) { %> · đến <%= stop.arrival %>, đi <%= stop.departure %><% } %></small></div></div><% }) %>
+        <div><span class="stop-dot"></span><div><strong><%= trip.arrive %> · <%= trip.to %></strong><small>Thời lượng dự kiến: <%= trip.duration %></small></div></div>
+      </div>
+      <div class="seat-legend mt-4"><span><i class="seat-sample"></i> Còn trống</span><span><i class="seat-sample selected"></i> Đang chọn</span><span><i class="seat-sample held"></i> Đang giữ 10 phút</span><span><i class="seat-sample taken"></i> Đã thanh toán</span></div>
+      <div class="seat-front-bar mt-3"><span>Đầu xe / Tài xế</span></div>
+      <% if (hasTwoDecks) { %>
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">
+            <div class="seat-deck-box">
+              <div class="seat-deck-title">Tầng dưới</div>
+              <div class="seat-grid"><% seatRows.slice(0, splitIndex).forEach(row => { %><div class="seat-row"><% row.forEach(seat => { if (!seat) { %><span class="seat-aisle" aria-hidden="true"></span><% } else { %><label class="seat <%= seat.occupied ? 'taken' : '' %>"><input type="checkbox" name="seats" value="<%= seat.code %>" <%= seat.occupied || trip.status !== 'active' ? 'disabled' : '' %>><span><%= seat.code %></span></label><% } }) %></div><% }) %></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="seat-deck-box">
+              <div class="seat-deck-title">Tầng trên</div>
+              <div class="seat-grid"><% seatRows.slice(splitIndex).forEach(row => { %><div class="seat-row"><% row.forEach(seat => { if (!seat) { %><span class="seat-aisle" aria-hidden="true"></span><% } else { %><label class="seat <%= seat.occupied ? 'taken' : '' %>"><input type="checkbox" name="seats" value="<%= seat.code %>" <%= seat.occupied || trip.status !== 'active' ? 'disabled' : '' %>><span><%= seat.code %></span></label><% } }) %></div><% }) %></div>
+            </div>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="seat-grid mt-3"><% seatRows.forEach(row => { %><div class="seat-row"><% row.forEach(seat => { if (!seat) { %><span class="seat-aisle" aria-hidden="true"></span><% } else { %><label class="seat <%= seat.occupied ? 'taken' : '' %>"><input type="checkbox" name="seats" value="<%= seat.code %>" <%= seat.occupied || trip.status !== 'active' ? 'disabled' : '' %>><span><%= seat.code %></span></label><% } }) %></div><% }) %></div>
+      <% } %>
+      <div class="form-text mt-3">Chọn ghế còn trống (tối đa 5 ghế). Sơ đồ ghế lấy từ danh mục xe (<%= trip.totalSeats %> chỗ).</div>
+    </div></div>
+    <div class="col-lg-5"><div class="surface-card p-4">
+      <h2 class="h5 fw-bold">Thông tin hành khách</h2>
+      <% if (trip.status !== 'active') { %><div class="alert alert-secondary mt-3 mb-0">Chuyến hiện ở trạng thái <strong><%= tripStatusLabel(trip.status) %></strong> và không nhận đặt vé.</div><% } else { %>
+        <div class="mb-3 mt-3"><label class="form-label" for="pickup_point">Điểm đón</label><select id="pickup_point" name="pickup_point" class="form-select" required><% routePoints.slice(0, -1).forEach((point, index) => { %><option value="<%= point %>" data-order="<%= index %>" <%= (formData.pickup_point || routePoints[0]) === point ? 'selected' : '' %>><%= point %></option><% }) %></select></div>
+        <div class="mb-3"><label class="form-label" for="dropoff_point">Điểm trả</label><select id="dropoff_point" name="dropoff_point" class="form-select" required><% routePoints.slice(1).forEach((point, index) => { %><option value="<%= point %>" data-order="<%= index + 1 %>" <%= (formData.dropoff_point || routePoints[routePoints.length - 1]) === point ? 'selected' : '' %>><%= point %></option><% }) %></select></div>
+        <div class="mb-3"><label class="form-label" for="name">Họ và tên</label><input id="name" class="form-control" name="name" value="<%= formData.name || (user ? user.full_name : '') %>" required minlength="2" maxlength="120"></div>
+        <div class="mb-3"><label class="form-label" for="phone">Số điện thoại</label><input id="phone" class="form-control" name="phone" inputmode="tel" value="<%= formData.phone || (user ? user.phone : '') %>" placeholder="0901234567" required pattern="(0|\+84)[0-9]{9}"></div>
+        <div class="mb-3"><label class="form-label" for="email">Email nhận vé</label><input id="email" type="email" class="form-control" name="email" value="<%= formData.email || (user ? user.email : '') %>" required maxlength="255"></div>
+        <div class="mb-3">
+          <label class="form-label" for="promo_code">Mã khuyến mãi (nếu có)</label>
+          <div class="input-group">
+            <input id="promo_code" class="form-control text-uppercase" name="promo_code" value="<%= formData.promo_code || '' %>" placeholder="Ví dụ: BUSGO10">
+            <button class="btn btn-outline-success" type="button" id="apply-promo-btn">Áp dụng</button>
+          </div>
+          <div id="promo-feedback" class="form-text"></div>
+        </div>
+        <div class="fare-row"><span>Giá vé / ghế</span><strong id="unit-price" data-price="<%= trip.price %>"><%= money(trip.price) %></strong></div>
+        <div class="fare-row border-0"><span>Số ghế</span><strong id="seat-count">0</strong></div>
+        <div class="fare-row border-0 d-none" id="discount-row"><span>Giảm giá</span><strong class="text-success" id="discount-amount">0đ</strong></div><hr>
+        <div class="fare-row total"><span>Tổng cộng</span><strong id="total-price">0₫</strong></div>
+        <button class="btn btn-primary btn-lg w-100 mt-3">Xác nhận đặt vé</button>
+      <% } %>
+    </div></div>
+  </div>
+</form>

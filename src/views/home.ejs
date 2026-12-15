@@ -1,0 +1,26 @@
+<section class="hero rounded-4 p-4 p-lg-5 mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-6">
+      <span class="eyebrow">BUSGO · ĐI AN TÂM, VỀ TRỌN VẸN</span>
+      <h1 class="display-5 fw-bold mt-3">Mỗi hành trình,<br><span class="text-accent">một trải nghiệm tốt.</span></h1>
+      <p class="lead text-secondary mt-3">Tìm chuyến xe phù hợp, chọn chỗ ngồi yêu thích và sẵn sàng lên đường.</p>
+      <div class="d-flex gap-3 mt-4 small text-secondary"><span>✓ Nhà xe uy tín</span><span>✓ Chọn ghế dễ dàng</span><span>✓ Vé điện tử</span></div>
+    </div>
+    <div class="col-lg-6">
+      <div class="search-card shadow-lg p-4">
+        <h2 class="h5 fw-bold mb-3">Tìm chuyến xe</h2>
+        <form action="/trips" method="get" class="row g-3">
+          <div class="col-sm-6"><label class="form-label" for="from">Điểm đi</label><input class="form-control" id="from" name="from" list="cities" value="<%= query.from || '' %>" placeholder="Nhập thành phố" autocomplete="off"><datalist id="cities"><% cities.forEach(c => { %><option value="<%= c %>"><% }) %></datalist></div>
+          <div class="col-sm-6"><label class="form-label" for="to">Điểm đến</label><input class="form-control" id="to" name="to" list="cities" value="<%= query.to || '' %>" placeholder="Nhập thành phố" autocomplete="off"></div>
+          <div class="col-sm-7"><label class="form-label" for="date">Ngày đi</label><input class="form-control" id="date" type="date" name="date" min="<%= today %>" value="<%= query.date || today %>" required></div>
+          <div class="col-sm-5"><label class="form-label" for="qty">Số hành khách</label><select class="form-select" id="qty" name="qty"><% [1,2,3,4,5].forEach(n => { %><option value="<%= n %>" <%= Number(query.qty || 1) === n ? 'selected' : '' %>><%= n %> người</option><% }) %></select></div>
+          <div class="col-12"><button class="btn btn-primary btn-lg w-100">Tìm chuyến xe <span aria-hidden="true">→</span></button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="mb-5"><div class="d-flex justify-content-between align-items-end mb-3"><div><span class="eyebrow">GỢI Ý CHO BẠN</span><h2 class="h3 fw-bold mb-0 mt-1">Tuyến đường được yêu thích</h2></div><a href="/trips" class="link-success">Xem chuyến xe →</a></div>
+  <div class="row g-3"><% popular.forEach(p => { %><div class="col-md-4"><a class="route-card" href="/trips?from=<%= encodeURIComponent(p.from) %>&to=<%= encodeURIComponent(p.to) %>&date=<%= today %>"><span class="route-icon">↗</span><span><strong><%= p.from %> <span class="text-muted">→</span> <%= p.to %></strong><small><%= p.note %></small></span><span class="ms-auto text-success">›</span></a></div><% }) %></div>
+</section>
+<section class="row g-3 mb-4"><div class="col-md-4"><div class="benefit"><span>01</span><h3 class="h6 fw-bold mt-3">Chọn chỗ chủ động</h3><p class="small text-secondary mb-0">Sơ đồ ghế trực quan, thấy ngay chỗ còn trống.</p></div></div><div class="col-md-4"><div class="benefit"><span>02</span><h3 class="h6 fw-bold mt-3">Thông tin rõ ràng</h3><p class="small text-secondary mb-0">Giờ khởi hành, thời lượng và giá vé hiển thị trước khi đặt.</p></div></div><div class="col-md-4"><div class="benefit"><span>03</span><h3 class="h6 fw-bold mt-3">Hỗ trợ xuyên suốt</h3><p class="small text-secondary mb-0">Tra cứu vé và quản lý thông tin ngay trên tài khoản.</p></div></div></section>

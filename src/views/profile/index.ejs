@@ -1,0 +1,23 @@
+<div class="row g-4">
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h5 mb-3">Hồ sơ cá nhân</h1>
+    <form method="post" action="/profile">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="mb-3"><label class="form-label">Email</label><input class="form-control" value="<%= user.email %>" disabled></div>
+      <div class="mb-3"><label class="form-label" for="n">Họ và tên</label><input id="n" name="full_name" class="form-control" value="<%= user.full_name %>" required></div>
+      <div class="mb-3"><label class="form-label" for="ph">Số điện thoại</label><input id="ph" name="phone" class="form-control" value="<%= user.phone || '' %>"></div>
+      <button class="btn btn-primary">Lưu hồ sơ</button>
+      <a href="/profile/bookings" class="btn btn-outline-primary">Xem lịch sử đặt vé</a>
+    </form>
+  </div></div></div>
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body p-4">
+    <h2 class="h5 mb-3">Đổi mật khẩu</h2>
+    <form method="post" action="/profile/password">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="mb-3"><label class="form-label" for="c">Mật khẩu hiện tại</label><input id="c" type="password" name="current" class="form-control" required></div>
+      <div class="mb-3"><label class="form-label" for="np">Mật khẩu mới</label><input id="np" type="password" name="password" class="form-control" required></div>
+      <div class="mb-3"><label class="form-label" for="cf">Nhập lại mật khẩu mới</label><input id="cf" type="password" name="confirm" class="form-control" required></div>
+      <button class="btn btn-primary">Đổi mật khẩu</button>
+    </form>
+  </div></div></div>
+</div>

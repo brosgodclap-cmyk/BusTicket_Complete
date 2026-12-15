@@ -1,0 +1,16 @@
+<div class="row justify-content-center"><div class="col-md-5"><div class="card shadow-sm"><div class="card-body p-4">
+  <h1 class="h4 mb-3">Đăng nhập</h1>
+  <form method="post" action="/login">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="mb-3"><label class="form-label" for="e">Email</label><input id="e" type="email" name="email" class="form-control" value="<%= locals.email || '' %>" required autofocus></div>
+    <div class="mb-3"><label class="form-label" for="p">Mật khẩu</label><input id="p" type="password" name="password" class="form-control" required></div>
+    <button class="btn btn-primary w-100">Đăng nhập</button>
+  </form>
+  <% if (locals.unverified) { %>
+  <form method="post" action="/resend-verification" class="mt-3">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="email" value="<%= locals.email %>">
+    <button class="btn btn-outline-primary btn-sm w-100">Gửi lại email xác thực</button>
+  </form>
+  <% } %>
+  <div class="d-flex justify-content-between mt-3 small"><a href="/forgot">Quên mật khẩu?</a><a href="/register">Tạo tài khoản</a></div>
+</div></div></div></div>
