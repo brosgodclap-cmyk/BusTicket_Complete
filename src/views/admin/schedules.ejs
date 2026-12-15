@@ -1,0 +1,56 @@
+<div class="d-flex justify-content-between align-items-end mb-4">
+  <div><span class="eyebrow">VẬN HÀNH</span><h1 class="h2 fw-bold mt-1 mb-0">Lịch chạy</h1><p class="text-secondary mb-0">Tạo lịch, gán tuyến và xe, rồi cập nhật vòng đời chuyến.</p></div>
+  <a class="btn btn-outline-success" href="/admin/catalog#routes">Mở danh mục tuyến và xe</a>
+</div>
+
+<section class="surface-card p-4 mb-4">
+  <h2 class="h5 fw-bold">Tạo chuyến xe mới</h2>
+  <form class="row g-3" method="post" action="/admin/schedules">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="col-md-3"><label class="form-label" for="code">Mã chuyến</label><input class="form-control" id="code" name="code" placeholder="Tự tạo nếu bỏ trống" maxlength="40"></div>
+    <div class="col-md-5"><label class="form-label" for="route_id">Tuyến</label><select class="form-select" id="route_id" name="route_id" required><option value="">Chọn tuyến</option><% routes.forEach(route => { %><option value="<%= route.id %>"><%= route.name %> · <%= route.from_city %> → <%= route.to_city %></option><% }) %></select></div>
+    <div class="col-md-4"><label class="form-label" for="bus_id">Xe</label><select class="form-select" id="bus_id" name="bus_id" required><option value="">Chọn xe</option><% buses.forEach(bus => { %><option value="<%= bus.id %>"><%= bus.code %> · <%= bus.operator %> · <%= bus.bus_type %> (<%= bus.total_seats %> chỗ)</option><% }) %></select></div>
+    <div class="col-md-3"><label class="form-label" for="departure_at">Giờ khởi hành</label><input class="form-control" id="departure_at" type="datetime-local" name="departure_at" required></div>
+    <div class="col-md-3"><label class="form-label" for="arrival_at">Giờ đến</label><input class="form-control" id="arrival_at" type="datetime-local" name="arrival_at" required></div>
+    <div class="col-md-3"><label class="form-label" for="price">Giá vé (₫)</label><input class="form-control" id="price" type="number" name="price" min="1" step="1000" required></div>
+    <div class="col-md-3 d-flex flex-column justify-content-end gap-2">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="publish_now" name="publish_now" value="true" checked>
+        <label class="form-check-label small" for="publish_now">Mở bán ngay sau khi tạo</label>
+      </div>
+      <button class="btn btn-primary w-100">Tạo chuyến</button>
+    </div>
+  </form>
+</section>
+
+<section class="surface-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 fw-bold mb-0">Các lịch chuyến</h2><span class="small text-secondary"><%= schedules.length %> lịch gần nhất</span></div>
+  <% if (!schedules.length) { %><p class="text-secondary mb-0">Chưa có lịch chuyến.</p><% } %>
+  <div class="d-grid gap-3">
+    <% schedules.forEach(trip => { %>
+      <article class="border rounded-3 p-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+          <div><strong><%= trip.code %></strong> <span class="badge <%= trip.status === 'active' ? 'text-bg-success' : trip.status === 'cancelled' ? 'text-bg-danger' : 'text-bg-light' %>"><%= tripStatusLabel(trip.status) %></span><div class="mt-1"><%= trip.from_city %> → <%= trip.to_city %> · <%= trip.route_name %></div><div class="small text-secondary"><%= trip.bus_code %> · <%= trip.operator %> · <%= trip.bus_type %></div></div>
+          <div class="text-md-end"><div><%= trip.departure_local.replace('T',' ') %> → <%= trip.arrival_local.replace('T',' ') %></div><div class="small text-secondary"><%= Number(trip.price).toLocaleString('vi-VN') %> ₫ · <%= trip.booked_seats %>/<%= trip.total_seats %> ghế đã giữ</div></div>
+        </div>
+        <% if (trip.status === 'draft') { %>
+          <details class="mt-3"><summary class="btn btn-sm btn-outline-secondary">Sửa chuyến nháp</summary>
+            <form class="row g-2 mt-2" method="post" action="/admin/schedules"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= trip.id %>">
+              <div class="col-md-2"><label class="form-label small">Mã</label><input class="form-control" name="code" value="<%= trip.code %>" required></div>
+              <div class="col-md-3"><label class="form-label small">Tuyến</label><select class="form-select" name="route_id" required><% routes.forEach(route => { %><option value="<%= route.id %>" <%= Number(trip.route_id) === Number(route.id) ? 'selected' : '' %>><%= route.name %></option><% }) %></select></div>
+              <div class="col-md-3"><label class="form-label small">Xe</label><select class="form-select" name="bus_id" required><% buses.forEach(bus => { %><option value="<%= bus.id %>" <%= Number(trip.bus_id) === Number(bus.id) ? 'selected' : '' %>><%= bus.code %> · <%= bus.operator %> (<%= bus.total_seats %> chỗ)</option><% }) %></select></div>
+              <div class="col-md-2"><label class="form-label small">Khởi hành</label><input class="form-control" type="datetime-local" name="departure_at" value="<%= trip.departure_local %>" required></div><div class="col-md-2"><label class="form-label small">Giờ đến</label><input class="form-control" type="datetime-local" name="arrival_at" value="<%= trip.arrival_local %>" required></div>
+              <div class="col-md-2"><label class="form-label small">Giá vé</label><input class="form-control" type="number" min="1" step="1000" name="price" value="<%= trip.price %>" required></div><div class="col-md-2"><label class="form-label small">Đánh giá</label><input class="form-control" type="number" min="0" max="5" step="0.1" name="rating" value="<%= trip.rating %>"></div><div class="col-12"><button class="btn btn-sm btn-primary">Lưu thay đổi</button></div>
+            </form>
+          </details>
+        <% } %>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <% if (trip.status === 'draft') { %><form method="post" action="/admin/schedules/<%= trip.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="active"><button class="btn btn-sm btn-success">Mở bán</button></form><% } %>
+          <% if (trip.status === 'active') { %><form method="post" action="/admin/schedules/<%= trip.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="departed"><button class="btn btn-sm btn-outline-primary">Đã khởi hành</button></form><% } %>
+          <% if (trip.status === 'departed') { %><form method="post" action="/admin/schedules/<%= trip.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="completed"><button class="btn btn-sm btn-outline-success">Hoàn thành</button></form><% } %>
+          <% if (['draft','active'].includes(trip.status)) { %><form method="post" action="/admin/schedules/<%= trip.id %>/status"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="cancelled"><button class="btn btn-sm btn-outline-danger">Hủy chuyến</button></form><% } %>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
